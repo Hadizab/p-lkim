@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Monthly Profit & Loss Tracker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 10px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 1.8em;
+            margin-bottom: 8px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        header p {
+            font-size: 1em;
+            opacity: 0.9;
+        }
+
+        .tracker-section {
+            padding: 15px;
+        }
+
+        .instructions {
+            background: #f8f9fa;
+            border-left: 4px solid #667eea;
+            padding: 12px 15px;
+            margin-bottom: 20px;
+            border-radius: 0 8px 8px 0;
+            font-size: 0.9em;
+        }
+
+        .instructions h3 {
+            color: #667eea;
+            margin-bottom: 8px;
+            font-size: 1em;
+        }
+
+        .instructions ul {
+            margin-left: 18px;
+            color: #555;
+        }
+
+        .instructions li {
+            margin: 4px 0;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            margin: 0 -15px;
+            padding: 0 15px;
+        }
+
+        table {
+            width: 100%;
+            min-width: 500px;
+            border-collapse: collapse;
+            margin-top: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            font-size: 0.95em;
+        }
+
+        thead {
+            background: #667eea;
+            color: white;
+        }
+
+        th {
+            padding: 12px 8px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 0.85em;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            white-space: nowrap;
+        }
+
+        th.number-col {
+            text-align: right;
+        }
+
+        tbody tr {
+            transition: background-color 0.2s;
+        }
+
+        tbody tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+
+        tbody tr:hover {
+            background-color: #e9ecef;
+        }
+
+        td {
+            padding: 8px;
+            border-bottom: 1px solid #dee2e6;
+        }
+
+        td.date-col {
+            font-weight: 600;
+            color: #667eea;
+            white-space: nowrap;
+            font-size: 0.9em;
+        }
+
+        td.desc-col input {
+            width: 100%;
+            min-width: 100px;
+            border: 1px solid #ddd;
+            padding: 6px;
+            border-radius: 4px;
+            font-size: 0.9em;
+        }
+
+        td.number-col {
+            text-align: right;
+        }
+
+        td.number-col input {
+            width: 100%;
+            min-width: 70px;
+            border: 1px solid #ddd;
+            padding: 6px;
+            border-radius: 4px;
+            text-align: right;
+            font-size: 0.9em;
+        }
+
+        td.net-total {
+            font-weight: 600;
+            color: #28a745;
+            white-space: nowrap;
+            font-size: 0.9em;
+        }
+
+        td.net-total.negative {
+            color: #dc3545;
+        }
+
+        tfoot {
+            background: #343a40;
+            color: white;
+            font-weight: bold;
+        }
+
+        tfoot td {
+            padding: 12px 8px;
+            font-size: 0.95em;
+        }
+
+        tfoot .total-label {
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .summary-cards {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            text-align: center;
+            border-top: 4px solid;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .card.profit {
+            border-top-color: #28a745;
+        }
+
+        .card.loss {
+            border-top-color: #dc3545;
+        }
+
+        .card.net {
+            border-top-color: #667eea;
+        }
+
+        .card h3 {
+            color: #6c757d;
+            font-size: 0.85em;
+            text-transform: uppercase;
+            margin: 0;
+            text-align: left;
+        }
+
+        .card .amount {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #333;
+            margin: 0;
+        }
+
+        .card.profit .amount {
+            color: #28a745;
+        }
+
+        .card.loss .amount {
+            color: #dc3545;
+        }
+
+        .card.net .amount {
+            color: #667eea;
+        }
+
+        .actions {
+            margin-top: 25px;
+            text-align: center;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 25px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            width: 100%;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.2);
+        }
+
+        button.clear-btn {
+            background: #6c757d;
+        }
+
+        button.export-btn {
+            background: #28a745;
+        }
+
+        /* Tablet and up */
+        @media (min-width: 768px) {
+            body {
+                padding: 20px;
+            }
+
+            header {
+                padding: 30px;
+            }
+
+            header h1 {
+                font-size: 2.5em;
+            }
+
+            .tracker-section {
+                padding: 30px;
+            }
+
+            .table-wrapper {
+                margin: 0;
+                padding: 0;
+                overflow-x: visible;
+            }
+
+            table {
+                min-width: auto;
+                font-size: 1em;
+            }
+
+            th, td {
+                padding: 15px;
+            }
+
+            td.desc-col input,
+            td.number-col input {
+                padding: 8px;
+                font-size: 1em;
+            }
+
+            .summary-cards {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 20px;
+            }
+
+            .card {
+                flex-direction: column;
+                padding: 25px;
+            }
+
+            .card h3 {
+                text-align: center;
+                margin-bottom: 10px;
+                font-size: 0.9em;
+            }
+
+            .card .amount {
+                font-size: 2em;
+            }
+
+            .actions {
+                flex-direction: row;
+                justify-content: center;
+                gap: 15px;
+            }
+
+            button {
+                width: auto;
+                padding: 12px 30px;
+            }
+        }
+
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+            .container {
+                box-shadow: none;
+                border-radius: 0;
+            }
+            .actions, .instructions {
+                display: none;
+            }
+            .table-wrapper {
+                overflow-x: visible;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📊 Monthly P&L Tracker</h1>
+            <p>Track your daily finances with automatic calculations</p>
+        </header>
+
+        <div class="tracker-section">
+            <div class="instructions">
+                <h3>How to use:</h3>
+                <ul>
+                    <li>Enter daily profit and loss amounts</li>
+                    <li>Net totals calculate automatically</li>
+                    <li>Data saves automatically - won't lose on refresh</li>
+                    <li>Swipe table left/right on mobile to see all columns</li>
+                </ul>
+            </div>
+
+            <div class="table-wrapper">
+                <table id="trackerTable">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Description</th>
+                            <th class="number-col">Profit ($)</th>
+                            <th class="number-col">Loss ($)</th>
+                            <th class="number-col">Net ($)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody">
+                        <!-- Rows generated by JavaScript -->
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <td colspan="2" class="total-label">TOTALS</td>
+                            <td class="number-col" id="totalProfit">$0.00</td>
+                            <td class="number-col" id="totalLoss">$0.00</td>
+                            <td class="number-col" id="totalNet">$0.00</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+
+            <div class="summary-cards">
+                <div class="card profit">
+                    <h3>Total Profit</h3>
+                    <div class="amount" id="cardProfit">$0.00</div>
+                </div>
+                <div class="card loss">
+                    <h3>Total Loss</h3>
+                    <div class="amount" id="cardLoss">$0.00</div>
+                </div>
+                <div class="card net">
+                    <h3>Final Net</h3>
+                    <div class="amount" id="cardNet">$0.00</div>
+                </div>
+            </div>
+
+            <div class="actions">
+                <button onclick="clearAllData()" class="clear-btn">Clear All Data</button>
+                <button onclick="window.print()" class="export-btn">Print / Save PDF</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Initialize the table with 31 days
+        function initializeTable() {
+            const tbody = document.getElementById('tableBody');
+            
+            for (let i = 1; i <= 31; i++) {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td class="date-col">Day ${i}</td>
+                    <td class="desc-col"><input type="text" placeholder="Note..." id="desc${i}"></td>
+                    <td class="number-col"><input type="number" placeholder="0.00" step="0.01" min="0" id="profit${i}" oninput="calculateRow(${i})"></td>
+                    <td class="number-col"><input type="number" placeholder="0.00" step="0.01" min="0" id="loss${i}" oninput="calculateRow(${i})"></td>
+                    <td class="number-col net-total" id="net${i}">$0.00</td>
+                `;
+                tbody.appendChild(row);
+            }
+            
+            loadData();
+        }
+
+        function calculateRow(day) {
+            const profitInput = document.getElementById(`profit${day}`);
+            const lossInput = document.getElementById(`loss${day}`);
+            const netCell = document.getElementById(`net${day}`);
+            
+            const profit = parseFloat(profitInput.value) || 0;
+            const loss = parseFloat(lossInput.value) || 0;
+            const net = profit - loss;
+            
+            netCell.textContent = formatCurrency(net);
+            
+            if (net < 0) {
+                netCell.classList.add('negative');
+            } else {
+                netCell.classList.remove('negative');
+            }
+            
+            calculateTotals();
+            saveData();
+        }
+
+        function calculateTotals() {
+            let totalProfit = 0;
+            let totalLoss = 0;
+            let totalNet = 0;
+            
+            for (let i = 1; i <= 31; i++) {
+                const profit = parseFloat(document.getElementById(`profit${i}`).value) || 0;
+                const loss = parseFloat(document.getElementById(`loss${i}`).value) || 0;
+                
+                totalProfit += profit;
+                totalLoss += loss;
+                totalNet += (profit - loss);
+            }
+            
+            document.getElementById('totalProfit').textContent = formatCurrency(totalProfit);
+            document.getElementById('totalLoss').textContent = formatCurrency(totalLoss);
+            document.getElementById('totalNet').textContent = formatCurrency(totalNet);
+            
+            document.getElementById('cardProfit').textContent = formatCurrency(totalProfit);
+            document.getElementById('cardLoss').textContent = formatCurrency(totalLoss);
+            document.getElementById('cardNet').textContent = formatCurrency(totalNet);
+            
+            const netCard = document.getElementById('cardNet');
+            netCard.style.color = totalNet < 0 ? '#dc3545' : '#667eea';
+        }
+
+        function formatCurrency(amount) {
+            return '$' + amount.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,');
+        }
+
+        function clearAllData() {
+            if (confirm('Clear all data? This cannot be undone.')) {
+                for (let i = 1; i <= 31; i++) {
+                    document.getElementById(`desc${i}`).value = '';
+                    document.getElementById(`profit${i}`).value = '';
+                    document.getElementById(`loss${i}`).value = '';
+                    document.getElementById(`net${i}`).textContent = '$0.00';
+                    document.getElementById(`net${i}`).classList.remove('negative');
+                }
+                calculateTotals();
+                localStorage.removeItem('profitLossData');
+            }
+        }
+
+        function saveData() {
+            const data = {};
+            for (let i = 1; i <= 31; i++) {
+                data[i] = {
+                    desc: document.getElementById(`desc${i}`).value,
+                    profit: document.getElementById(`profit${i}`).value,
+                    loss: document.getElementById(`loss${i}`).value
+                };
+            }
+            localStorage.setItem('profitLossData', JSON.stringify(data));
+        }
+
+        function loadData() {
+            const saved = localStorage.getItem('profitLossData');
+            if (saved) {
+                const data = JSON.parse(saved);
+                for (let i = 1; i <= 31; i++) {
+                    if (data[i]) {
+                        document.getElementById(`desc${i}`).value = data[i].desc || '';
+                        document.getElementById(`profit${i}`).value = data[i].profit || '';
+                        document.getElementById(`loss${i}`).value = data[i].loss || '';
+                        calculateRow(i);
+                    }
+                }
+            }
+        }
+
+        window.onload = initializeTable;
+    </script>
+</body>
+</html>
